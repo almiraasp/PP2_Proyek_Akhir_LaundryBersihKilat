@@ -1,24 +1,37 @@
 package laundry.model;
 
 public class Pengguna {
-    private final long idPengguna;
-    private final String username;
-    private final String namaPengguna;
-    private final String role; // "ADMIN" atau "PETUGAS"
+    private int id;
+    private String username;
+    private String passwordHash;
+    private String namaLengkap;
+    private String peran; // "ADMIN" atau "PETUGAS"
+    private boolean aktif = true;
 
-    public Pengguna(long idPengguna, String username, String namaPengguna, String role) {
-        this.idPengguna = idPengguna;
-        this.username = username;
-        this.namaPengguna = namaPengguna;
-        this.role = role;
-    }
+    public int getId() { return id; }
+    public void setId(int id) { this.id = id; }
 
-    public long getIdPengguna() { return idPengguna; }
     public String getUsername() { return username; }
-    public String getNamaPengguna() { return namaPengguna; }
-    public String getRole() { return role; }
+    public void setUsername(String username) { this.username = username; }
+
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+
+    public String getNamaLengkap() { return namaLengkap; }
+    public void setNamaLengkap(String namaLengkap) { this.namaLengkap = namaLengkap; }
+
+    public String getPeran() { return peran; }
+    public void setPeran(String peran) { this.peran = peran; }
+
+    public boolean isAktif() { return aktif; }
+    public void setAktif(boolean aktif) { this.aktif = aktif; }
 
     public boolean isAdmin() {
-        return "ADMIN".equalsIgnoreCase(role);
+        return "ADMIN".equalsIgnoreCase(peran);
+    }
+
+    @Override
+    public String toString() {
+        return namaLengkap + " (" + username + ")";
     }
 }
