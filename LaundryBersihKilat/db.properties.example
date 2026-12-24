@@ -1,0 +1,8 @@
+
+db.url=jdbc:mysql://localhost:3306/laundry_bersih_kilat?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Jakarta&characterEncoding=utf8
+db.user=root
+db.password=
+
+# Opsional
+db.connectTimeoutMs=5000
+
