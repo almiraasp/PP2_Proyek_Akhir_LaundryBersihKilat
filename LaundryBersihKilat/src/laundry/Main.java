@@ -1,20 +1,31 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Main.java to edit this template
- */
 package laundry;
 
-/**
- *
- * @author Farrel
- */
-public class Main {
+import laundry.model.Pengguna;
+import laundry.view.AuthService;
+import laundry.view.LoginFrame;
+import laundry.view.MainMenuFrame;
 
-    /**
-     * @param args the command line arguments
-     */
+import javax.swing.SwingUtilities;
+
+public class Main {
     public static void main(String[] args) {
-        // TODO code application logic here
+        SwingUtilities.invokeLater(Main::openLogin);
     }
-    
+
+    private static void openLogin() {
+        AuthService dummyAuth = (username, password) -> {
+            if ("admin".equals(username) && "admin123".equals(password)) {
+                return new Pengguna(1L, "admin", "Administrator", "ADMIN");
+            }
+            if ("petugas".equals(username) && "petugas123".equals(password)) {
+                return new Pengguna(2L, "petugas", "Petugas Kasir", "PETUGAS");
+            }
+            return null;
+        };
+
+        new LoginFrame(dummyAuth, pengguna -> {
+            MainMenuFrame menu = new MainMenuFrame(pengguna, Main::openLogin);
+            menu.setVisible(true);
+        }).setVisible(true);
+    }
 }
