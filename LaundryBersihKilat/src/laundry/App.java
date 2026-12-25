@@ -2,6 +2,7 @@ package laundry;
 
 import javax.swing.SwingUtilities;
 import laundry.model.Pengguna;
+import laundry.model.Peran;
 import laundry.view.AuthService;
 import laundry.view.LoginFrame;
 import laundry.view.MainFrame;
@@ -18,7 +19,7 @@ public class App {
                 p.setId(1);
                 p.setUsername("admin");
                 p.setNamaLengkap("Administrator");
-                p.setPeran("ADMIN");
+                p.setPeran(Peran.ADMIN);
                 p.setAktif(true);
                 return p;
             }
@@ -27,7 +28,7 @@ public class App {
                 p.setId(2);
                 p.setUsername("petugas");
                 p.setNamaLengkap("Petugas Kasir");
-                p.setPeran("PETUGAS");
+                p.setPeran(Peran.PETUGAS);
                 p.setAktif(true);
                 return p;
             }
