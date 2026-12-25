@@ -19,6 +19,7 @@ import javax.swing.SwingWorker;
 import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import laundry.model.Pengguna;
+import laundry.model.Peran;
 
 public class LoginFrame extends JFrame {
     private final AuthService authService;
@@ -85,7 +86,7 @@ public class LoginFrame extends JFrame {
                 p.setId(1);
                 p.setUsername("admin");
                 p.setNamaLengkap("Administrator");
-                p.setPeran("ADMIN");
+                p.setPeran(Peran.ADMIN);
                 return p;
             }
             if ("petugas".equals(username) && "petugas123".equals(password)) {
@@ -93,7 +94,7 @@ public class LoginFrame extends JFrame {
                 p.setId(2);
                 p.setUsername("petugas");
                 p.setNamaLengkap("Petugas Kasir");
-                p.setPeran("PETUGAS");
+                p.setPeran(Peran.PETUGAS);
                 return p;
             }
             return null;
