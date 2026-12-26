@@ -4,11 +4,6 @@
  */
 package laundry.view.component;
 
-/**
- *
- * @author macbook
- */
-
 import laundry.AppContext;
 import laundry.model.dto.NotaLengkap;
 import laundry.model.dto.TransaksiRingkas;
@@ -17,6 +12,11 @@ import javax.swing.JComponent;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
+
+/**
+ *
+ * @author macbook
+ */
 
 /** Kerangka bersama panel Pengerjaan/Pembayaran/Pengambilan: cari nota di atas, info + aksi di bawah. */
 public abstract class NotaAksiPanel extends BasePanel {

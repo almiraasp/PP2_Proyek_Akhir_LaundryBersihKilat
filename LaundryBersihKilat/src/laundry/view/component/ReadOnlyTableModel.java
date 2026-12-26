@@ -5,6 +5,7 @@
 package laundry.view.component;
 
 import javax.swing.table.DefaultTableModel;
+
 /**
  *
  * @author macbook

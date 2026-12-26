@@ -4,11 +4,6 @@
  */
 package laundry.view.component;
 
-/**
- *
- * @author macbook
- */
-
 import laundry.model.DetailTransaksi;
 import laundry.model.Pembayaran;
 import laundry.model.RiwayatStatus;
@@ -18,6 +13,11 @@ import laundry.util.Rupiah;
 import laundry.util.Tanggal;
 import java.awt.Font;
 import javax.swing.JTextArea;
+
+/**
+ *
+ * @author macbook
+ */
 
 /** Menampilkan ringkasan nota: pelanggan, rincian layanan, pembayaran, dan riwayat status. */
 public class NotaInfoArea extends JTextArea {

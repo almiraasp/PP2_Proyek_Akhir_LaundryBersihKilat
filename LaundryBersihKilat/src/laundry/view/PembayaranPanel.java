@@ -25,7 +25,6 @@ import javax.swing.JTextField;
  * @author macbook
  */
 
-
 /** Proses 3: pembayaran (di muka atau bertahap). */
 public class PembayaranPanel extends NotaAksiPanel {
     private final JTextField txtJumlah = new JTextField(12);

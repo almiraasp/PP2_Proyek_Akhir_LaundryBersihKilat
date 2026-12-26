@@ -4,8 +4,8 @@
  */
 package laundry.view.component;
 
-import laundry.util.DbWorker
-import laundry.util.exception.AppException
+import laundry.util.DbWorker;
+import laundry.util.exception.AppException;
 import java.awt.BorderLayout;
 import java.awt.Cursor;
 import java.util.ArrayList;
@@ -17,6 +17,7 @@ import java.util.function.Consumer;
 import javax.swing.AbstractButton;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+
 /**
  *
  * @author macbook

@@ -1,3 +1,8 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+
 package laundry.view;
 
 import laundry.AppContext;
@@ -25,6 +30,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
+
+/**
+ *
+ * @author macbook
+ */
 
 /** Proses 1: penerimaan cucian dan pembuatan nota. */
 public class PenerimaanPanel extends BasePanel {
