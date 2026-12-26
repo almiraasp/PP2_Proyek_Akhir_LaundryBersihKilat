@@ -4,11 +4,6 @@
  */
 package laundry.view;
 
-/**
- *
- * @author macbook
- */
-
 import laundry.AppContext;
 import laundry.model.StatusCucian;
 import laundry.model.dto.NotaLengkap;
@@ -21,6 +16,11 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import java.awt.BorderLayout;
+
+/**
+ *
+ * @author macbook
+ */
 
 /** Proses 2: pengerjaan (ubah status satu langkah ke depan). */
 public class PengerjaanPanel extends NotaAksiPanel {

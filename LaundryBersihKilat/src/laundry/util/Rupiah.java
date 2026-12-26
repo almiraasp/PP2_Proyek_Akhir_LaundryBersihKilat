@@ -13,6 +13,7 @@ import java.text.DecimalFormatSymbols;
  *
  * @author macbook
  */
+
 public final class Rupiah {
     private Rupiah() {}
 
