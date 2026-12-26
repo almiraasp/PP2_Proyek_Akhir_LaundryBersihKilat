@@ -1,166 +1,145 @@
 package laundry.view;
 
+import laundry.AppContext;
+import laundry.model.Layanan;
+import laundry.model.Metode;
+import laundry.model.Pelanggan;
+import laundry.model.Transaksi;
+import laundry.model.dto.TerimaRequest;
+import laundry.model.dto.TerimaRequest.ItemRequest;
+import laundry.util.Rupiah;
+import laundry.util.Tanggal;
+import laundry.util.Validator;
+import laundry.view.component.BasePanel;
+import laundry.view.component.ReadOnlyTableModel;
+import laundry.view.component.UiKit;
 import java.awt.BorderLayout;
-import java.awt.Font;
 import java.math.BigDecimal;
-import java.text.NumberFormat;
-import java.util.Locale;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.border.EmptyBorder;
-import javax.swing.table.DefaultTableModel;
 
-public class PenerimaanPanel extends JPanel {
+/** Proses 1: penerimaan cucian dan pembuatan nota. */
+public class PenerimaanPanel extends BasePanel {
+    private final AppContext ctx;
     private final JTextField txtCariPelanggan = new JTextField(12);
-    private final JComboBox<String> cmbPelanggan = new JComboBox<>(new String[]{"- Pilih Pelanggan -"});
-    private final JComboBox<String> cmbLayanan = new JComboBox<>(new String[]{"Cuci Kering (kg)", "Cuci Setrika (kg)", "Setrika Saja (kg)"});
+    private final JComboBox<Pelanggan> cmbPelanggan = new JComboBox<>();
+    private final JComboBox<Layanan> cmbLayanan = new JComboBox<>();
     private final JLabel lblSatuan = new JLabel("kg");
     private final JTextField txtQty = new JTextField(6);
-
-    private final DefaultTableModel model = new DefaultTableModel(
-            new Object[]{"Layanan", "Kuantitas", "Satuan", "Subtotal"}, 0
-    ) {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false;
-        }
-    };
-
-    private final JTable tabel = new JTable(model);
+    private final ReadOnlyTableModel model = new ReadOnlyTableModel("Layanan", "Kuantitas", "Satuan", "Subtotal");
+    private final JTable tabel = UiKit.tabel(model);
     private final JLabel lblTotal = new JLabel("Total: Rp 0");
     private final JTextField txtBayarMuka = new JTextField("0", 10);
-    private final JComboBox<String> cmbMetode = new JComboBox<>(new String[]{"TUNAI", "QRIS", "TRANSFER"});
+    private final JComboBox<Metode> cmbMetode = new JComboBox<>(Metode.values());
     private final JTextField txtCatatan = new JTextField(24);
-    private BigDecimal total = BigDecimal.ZERO;
+    private final List<ItemRequest> items = new ArrayList<>();
 
-    public PenerimaanPanel() {
-        setLayout(new BorderLayout(8, 8));
-        setBorder(new EmptyBorder(8, 8, 8, 8));
-
-        JButton btnCariPel = new JButton("Cari");
-        JButton btnTambahItem = new JButton("Tambah ke Nota");
+    public PenerimaanPanel(AppContext ctx) {
+        this.ctx = ctx;
+        JButton btnCariPel = kunci(new JButton("Cari"));
+        JButton btnTambahItem = kunci(new JButton("Tambah ke Nota"));
         JButton btnHapusItem = new JButton("Hapus Item");
-        JButton btnSimpan = new JButton("Simpan Transaksi");
+        JButton btnSimpan = kunci(new JButton("Simpan Transaksi"));
         JButton btnReset = new JButton("Reset");
 
-        JPanel baris1 = new JPanel();
-        baris1.add(new JLabel("Cari pelanggan:"));
-        baris1.add(txtCariPelanggan);
-        baris1.add(btnCariPel);
-        baris1.add(new JLabel("Pelanggan *"));
-        baris1.add(cmbPelanggan);
-
-        JPanel baris2 = new JPanel();
-        baris2.add(new JLabel("Layanan *"));
-        baris2.add(cmbLayanan);
-        baris2.add(new JLabel("Jumlah *"));
-        baris2.add(txtQty);
-        baris2.add(lblSatuan);
-        baris2.add(btnTambahItem);
-        baris2.add(btnHapusItem);
-
         JPanel atas = new JPanel(new BorderLayout());
-        atas.add(baris1, BorderLayout.NORTH);
-        atas.add(baris2, BorderLayout.SOUTH);
-
+        atas.add(UiKit.baris(new JLabel("Cari pelanggan:"), txtCariPelanggan, btnCariPel, new JLabel("Pelanggan *"), cmbPelanggan), BorderLayout.NORTH);
+        atas.add(UiKit.baris(new JLabel("Layanan *"), cmbLayanan, new JLabel("Jumlah *"), txtQty, lblSatuan, btnTambahItem, btnHapusItem), BorderLayout.SOUTH);
         add(atas, BorderLayout.NORTH);
-        add(new JScrollPane(tabel), BorderLayout.CENTER);
+        add(UiKit.gulir(tabel), BorderLayout.CENTER);
+        UiKit.rataKanan(tabel, 1, 3);
 
-        lblTotal.setFont(lblTotal.getFont().deriveFont(Font.BOLD, 16f));
-
-        JPanel formBawah = new JPanel();
-        formBawah.add(new JLabel("Bayar muka (Rp)"));
-        formBawah.add(txtBayarMuka);
-        formBawah.add(new JLabel("Metode"));
-        formBawah.add(cmbMetode);
-        formBawah.add(new JLabel("Catatan"));
-        formBawah.add(txtCatatan);
-
-        JPanel tombol = new JPanel();
-        tombol.add(btnSimpan);
-        tombol.add(btnReset);
-
-        JPanel bawah = new JPanel(new BorderLayout(4, 4));
+        JPanel bawah = new JPanel(new BorderLayout());
+        lblTotal.setFont(lblTotal.getFont().deriveFont(java.awt.Font.BOLD, 16f));
         bawah.add(lblTotal, BorderLayout.NORTH);
-        bawah.add(formBawah, BorderLayout.CENTER);
-        bawah.add(tombol, BorderLayout.SOUTH);
+        bawah.add(UiKit.form(new String[]{"Bayar muka (Rp)", "Metode", "Catatan"}, new JComponent[]{txtBayarMuka, cmbMetode, txtCatatan}), BorderLayout.CENTER);
+        bawah.add(UiKit.baris(btnSimpan, btnReset), BorderLayout.SOUTH);
         add(bawah, BorderLayout.SOUTH);
 
-        btnCariPel.addActionListener(e -> JOptionPane.showMessageDialog(this, "Pencarian pelanggan belum terhubung ke DAO."));
-        btnTambahItem.addActionListener(e -> tambahItem());
-        btnHapusItem.addActionListener(e -> hapusItem());
-        btnSimpan.addActionListener(e -> simpan());
+        cmbLayanan.addActionListener(e -> {
+            Layanan l = (Layanan) cmbLayanan.getSelectedItem();
+            lblSatuan.setText(l == null ? "" : l.satuanLabel());
+        });
+        btnCariPel.addActionListener(e -> muatPelanggan());
+        txtCariPelanggan.addActionListener(e -> muatPelanggan());
+        btnTambahItem.addActionListener(e -> aksi(this::tambahItem));
+        btnHapusItem.addActionListener(e -> {
+            int r = tabel.getSelectedRow();
+            if (r >= 0) { items.remove(r); segarkanTabel(); }
+        });
+        btnSimpan.addActionListener(e -> aksi(this::simpan));
         btnReset.addActionListener(e -> reset());
     }
 
     private void tambahItem() {
-        try {
-            BigDecimal qty = new BigDecimal(txtQty.getText().trim().replace(',', '.'));
-            if (qty.compareTo(BigDecimal.ZERO) <= 0) {
-                JOptionPane.showMessageDialog(this, "Jumlah harus lebih dari 0.");
-                return;
-            }
-            String layanan = String.valueOf(cmbLayanan.getSelectedItem());
-            BigDecimal harga = layanan.contains("Setrika") && !layanan.contains("Cuci")
-                    ? new BigDecimal("5000")
-                    : new BigDecimal("7000");
-            BigDecimal subtotal = harga.multiply(qty);
-
-            model.addRow(new Object[]{layanan, qty.stripTrailingZeros().toPlainString(), "kg", formatRupiah(subtotal)});
-            total = total.add(subtotal);
-            lblTotal.setText("Total: " + formatRupiah(total));
+        Layanan l = (Layanan) cmbLayanan.getSelectedItem();
+        if (l == null) { tampilError("Pilih layanan terlebih dahulu"); return; }
+        String q = txtQty.getText();
+        for (ItemRequest it : items)
+            if (it.idLayanan == l.getId()) { tampilError("Layanan sudah ada pada nota ini"); return; }
+        jalankan(() -> ctx.layanan.buatItem(l.getId(), q), item -> {
+            items.add(item);
             txtQty.setText("");
-        } catch (NumberFormatException ex) {
-            JOptionPane.showMessageDialog(this, "Format jumlah tidak valid.");
-        }
+            segarkanTabel();
+        });
     }
 
-    private void hapusItem() {
-        int row = tabel.getSelectedRow();
-        if (row >= 0) {
-            model.removeRow(row);
-            hitungUlangTotal();
+    private void segarkanTabel() {
+        model.setRowCount(0);
+        BigDecimal total = BigDecimal.ZERO;
+        for (ItemRequest it : items) {
+            model.addRow(new Object[]{it.namaLayanan, it.kuantitas.stripTrailingZeros().toPlainString(), it.satuan, Rupiah.format(it.subtotalPratinjau)});
+            total = total.add(it.subtotalPratinjau);
         }
-    }
-
-    private void hitungUlangTotal() {
-        total = BigDecimal.ZERO;
-        for (int i = 0; i < model.getRowCount(); i++) {
-            String raw = String.valueOf(model.getValueAt(i, 3)).replaceAll("[^0-9]", "");
-            if (!raw.isEmpty()) {
-                total = total.add(new BigDecimal(raw));
-            }
-        }
-        lblTotal.setText("Total: " + formatRupiah(total));
+        lblTotal.setText("Total: " + Rupiah.format(total));
     }
 
     private void simpan() {
-        if (model.getRowCount() == 0) {
-            JOptionPane.showMessageDialog(this, "Tambahkan minimal 1 item ke nota.");
-            return;
-        }
-        JOptionPane.showMessageDialog(this, "Draft nota tersimpan (belum terhubung ke service/DB). Total: " + formatRupiah(total));
-        reset();
+        Pelanggan p = (Pelanggan) cmbPelanggan.getSelectedItem();
+        TerimaRequest req = new TerimaRequest();
+        req.setIdPelanggan(p == null ? 0 : p.getId());
+        req.getItems().addAll(items);
+        String bayar = txtBayarMuka.getText().trim();
+        req.setBayarMuka(bayar.isEmpty() ? BigDecimal.ZERO : Validator.uang("Pembayaran muka", bayar));
+        req.setMetode((Metode) cmbMetode.getSelectedItem());
+        req.setCatatan(txtCatatan.getText());
+        jalankan(() -> ctx.transaksi.terima(req), (Transaksi t) -> {
+            info("Nota " + t.getNoNota() + " tersimpan.\nPelanggan : " + t.getNamaPelanggan()
+                    + "\nTotal     : " + Rupiah.format(t.getTotal())
+                    + "\nDibayar   : " + Rupiah.format(t.getTotalDibayar())
+                    + "\nEstimasi  : " + Tanggal.format(t.getTglEstimasi()));
+            reset();
+        });
     }
 
     private void reset() {
-        model.setRowCount(0);
-        total = BigDecimal.ZERO;
-        lblTotal.setText("Total: Rp 0");
-        txtQty.setText("");
-        txtBayarMuka.setText("0");
-        txtCatatan.setText("");
+        items.clear();
+        segarkanTabel();
+        txtQty.setText(""); txtBayarMuka.setText("0"); txtCatatan.setText("");
     }
 
-    private String formatRupiah(BigDecimal amount) {
-        NumberFormat nf = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
-        nf.setMaximumFractionDigits(0);
-        return nf.format(amount);
+    private void muatPelanggan() {
+        aksi(() -> {
+            String k = txtCariPelanggan.getText();
+            jalankan(() -> ctx.pelanggan.cari(k), hasil -> cmbPelanggan.setModel(new DefaultComboBoxModel<>(hasil.toArray(new Pelanggan[0]))));
+        });
+    }
+
+    @Override
+    public void segarkanData() {
+        muatPelanggan();
+        jalankan(() -> ctx.layanan.daftarAktif(), hasil -> {
+            cmbLayanan.setModel(new DefaultComboBoxModel<>(hasil.toArray(new Layanan[0])));
+            Layanan l = (Layanan) cmbLayanan.getSelectedItem();
+            lblSatuan.setText(l == null ? "" : l.satuanLabel());
+        });
     }
 }
