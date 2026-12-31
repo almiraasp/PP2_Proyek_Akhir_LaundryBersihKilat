@@ -12,10 +12,11 @@ import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
+import laundry.AppContext;
 import laundry.model.Pengguna;
 
 public class MainFrame extends JFrame {
-    public MainFrame(Pengguna user, Runnable onLogout) {
+    public MainFrame(AppContext ctx, Pengguna user, Runnable onLogout) {
         super("Bersih Kilat - Laundry Kiloan");
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 
@@ -30,19 +31,17 @@ public class MainFrame extends JFrame {
         String peran = ekstrakString(user, "getPeran", "getRole", "getLevel");
 
         JTabbedPane tab = new JTabbedPane();
-        tab.addTab("Penerimaan", new PenerimaanPanel());
-
-        // Placeholder panel lain (ganti ke panel asli kalau sudah ada di laundry.view)
-        tab.addTab("Pengerjaan", new JPanel());
-        tab.addTab("Pembayaran", new JPanel());
-        tab.addTab("Pengambilan", new JPanel());
-        tab.addTab("Pelanggan", new JPanel());
+        tab.addTab("Penerimaan", new PenerimaanPanel(ctx));
+        tab.addTab("Pengerjaan", new PengerjaanPanel(ctx));
+        tab.addTab("Pembayaran", new PembayaranPanel(ctx));
+        tab.addTab("Pengambilan", new PengambilanPanel(ctx));
+        tab.addTab("Pelanggan", new PelangganPanel(ctx));
 
         if ("ADMIN".equalsIgnoreCase(peran)) {
-            tab.addTab("Layanan", new JPanel());
-            tab.addTab("Pengguna", new JPanel());
+            tab.addTab("Layanan", new LayananPanel(ctx));
+            tab.addTab("Pengguna", new PenggunaPanel(ctx));
         }
-        tab.addTab("Laporan", new JPanel());
+        tab.addTab("Laporan", new LaporanPanel(ctx));
 
         JMenuBar bar = new JMenuBar();
         JMenu berkas = new JMenu("Berkas");
@@ -87,7 +86,7 @@ public class MainFrame extends JFrame {
                     return String.valueOf(val);
                 }
             } catch (ReflectiveOperationException ignored) {
-                // Coba kandidat getter berikutnya
+                
             }
         }
         return "";

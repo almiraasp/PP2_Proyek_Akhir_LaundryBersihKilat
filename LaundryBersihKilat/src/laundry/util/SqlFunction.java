@@ -16,3 +16,4 @@ import java.sql.SQLException;
 public interface SqlFunction<T> {
     T apply(Connection c) throws SQLException;
 }
+
