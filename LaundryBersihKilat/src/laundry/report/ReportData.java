@@ -1,29 +1,37 @@
-package tugas6;
+package laundry.report;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
-public class ItemInventaris {
-    private final String kode;
-    private final String nama;
-    private final String kategori;
-    private final int jumlah;
-    private final BigDecimal harga;
+/** Isi laporan netral (judul, parameter, tabel, ringkasan) yang dipakai tabel layar, pratinjau, dan cetak. */
+public class ReportData {
+    public static final int KIRI = 0;
+    public static final int KANAN = 1;
 
-    public ItemInventaris(String kode, String nama, String kategori, int jumlah, BigDecimal harga) {
-        this.kode = kode;
-        this.nama = nama;
-        this.kategori = kategori;
-        this.jumlah = jumlah;
-        this.harga = harga == null ? BigDecimal.ZERO : harga;
+    private final String judul;
+    private final List<String> parameter = new ArrayList<>();
+    private final String[] header;
+    private final double[] bobotKolom;
+    private final int[] rata;
+    private final List<String[]> baris = new ArrayList<>();
+    private final List<String> ringkasan = new ArrayList<>();
+
+    public ReportData(String judul, String[] header, double[] bobotKolom, int[] rata) {
+        this.judul = judul;
+        this.header = header;
+        this.bobotKolom = bobotKolom;
+        this.rata = rata;
     }
 
-    public String getKode() { return kode; }
-    public String getNama() { return nama; }
-    public String getKategori() { return kategori; }
-    public int getJumlah() { return jumlah; }
-    public BigDecimal getHarga() { return harga; }
+    public ReportData param(String p) { parameter.add(p); return this; }
+    public ReportData baris(String... sel) { baris.add(sel); return this; }
+    public ReportData ringkas(String r) { ringkasan.add(r); return this; }
 
-    public BigDecimal getNilaiPersediaan() {
-        return harga.multiply(BigDecimal.valueOf(jumlah));
-    }
+    public String getJudul() { return judul; }
+    public List<String> getParameter() { return parameter; }
+    public String[] getHeader() { return header; }
+    public double[] getBobotKolom() { return bobotKolom; }
+    public int[] getRata() { return rata; }
+    public List<String[]> getBaris() { return baris; }
+    public List<String> getRingkasan() { return ringkasan; }
 }

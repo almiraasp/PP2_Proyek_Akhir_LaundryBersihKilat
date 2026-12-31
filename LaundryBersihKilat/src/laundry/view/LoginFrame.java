@@ -20,6 +20,7 @@ import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import laundry.model.Pengguna;
 import laundry.model.Peran;
+import laundry.service.AuthService;
 
 public class LoginFrame extends JFrame {
     private final AuthService authService;
@@ -29,12 +30,6 @@ public class LoginFrame extends JFrame {
     private final JPasswordField txtPassword = new JPasswordField(18);
     private final JButton btnMasuk = new JButton("Masuk");
 
-    public LoginFrame() {
-        this(defaultAuthService(), pengguna -> {
-            MainFrame menu = new MainFrame(pengguna, () -> new LoginFrame().setVisible(true));
-            menu.setVisible(true);
-        });
-    }
 
     public LoginFrame(AuthService authService, Consumer<Pengguna> onLoginSuccess) {
         super("Bersih Kilat - Login");
@@ -79,27 +74,6 @@ public class LoginFrame extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    private static AuthService defaultAuthService() {
-        return (username, password) -> {
-            if ("admin".equals(username) && "admin123".equals(password)) {
-                Pengguna p = new Pengguna();
-                p.setId(1);
-                p.setUsername("admin");
-                p.setNamaLengkap("Administrator");
-                p.setPeran(Peran.ADMIN);
-                return p;
-            }
-            if ("petugas".equals(username) && "petugas123".equals(password)) {
-                Pengguna p = new Pengguna();
-                p.setId(2);
-                p.setUsername("petugas");
-                p.setNamaLengkap("Petugas Kasir");
-                p.setPeran(Peran.PETUGAS);
-                return p;
-            }
-            return null;
-        };
-    }
 
     private void masuk() {
         String u = txtUsername.getText().trim();
@@ -111,7 +85,7 @@ public class LoginFrame extends JFrame {
         new SwingWorker<Pengguna, Void>() {
             @Override
             protected Pengguna doInBackground() throws Exception {
-                return authService.authenticate(u, p);
+                return authService.login(u, p);
             }
 
             @Override

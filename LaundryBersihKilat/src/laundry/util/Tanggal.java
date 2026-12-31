@@ -4,7 +4,7 @@
  */
 package laundry.util;
 
-import laundry.config.AppConstantss
+import laundry.config.AppConstants;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
