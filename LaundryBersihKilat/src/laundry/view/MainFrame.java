@@ -13,14 +13,19 @@ import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.GridLayout;
+import java.awt.Image;
 import java.awt.Insets;
 import java.awt.RenderingHints;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import javax.imageio.ImageIO;
 import javax.swing.BorderFactory;
 import javax.swing.Icon;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
@@ -49,6 +54,11 @@ public class MainFrame extends JFrame {
         super("Bersih Kilat - Laundry Kiloan");
 
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
+
+        BufferedImage rawLogo = muatBufferedImageLogo();
+        if (rawLogo != null) {
+            setIconImage(rawLogo);
+        }
 
         String nama = ekstrakString(user, "getNamaLengkap", "getNama", "getUsername");
         if (nama.isEmpty() && user != null) {
@@ -114,10 +124,12 @@ public class MainFrame extends JFrame {
             navBar.add(btn);
         }
 
-        JLabel headerLabel = new JLabel(nama, SwingConstants.LEFT);
+        Icon logoIcon = buatIconLogo(rawLogo, 28);
+        JLabel headerLabel = new JLabel(nama, logoIcon, SwingConstants.LEFT);
         headerLabel.setForeground(UiKit.TEXT);
         headerLabel.setFont(new Font("SansSerif", Font.BOLD, 13));
-        headerLabel.setBorder(new EmptyBorder(0, 16, 0, 12));
+        headerLabel.setIconTextGap(10);
+        headerLabel.setBorder(new EmptyBorder(0, 14, 0, 12));
 
         JPopupMenu menuAkun = new JPopupMenu();
         menuAkun.setBackground(UiKit.SURFACE);
@@ -159,7 +171,7 @@ public class MainFrame extends JFrame {
 
         JPanel header = new JPanel(new BorderLayout());
         header.setBackground(UiKit.HEADER_BLUE);
-        header.setPreferredSize(new Dimension(0, 42));
+        header.setPreferredSize(new Dimension(0, 46));
         header.add(headerLabel, BorderLayout.CENTER);
         header.add(aksiKanan, BorderLayout.EAST);
 
@@ -178,6 +190,55 @@ public class MainFrame extends JFrame {
         setPreferredSize(new Dimension(1100, 720));
         pack();
         setLocationRelativeTo(null);
+    }
+
+    private BufferedImage muatBufferedImageLogo() {
+        String[] kandidatPath = {
+            "/resources/images/Logo.png",
+            "/laundry/assets/Logo.png",
+            "/Logo.png"
+        };
+
+        for (String path : kandidatPath) {
+            try (InputStream in = getClass().getResourceAsStream(path)) {
+                if (in != null) {
+                    BufferedImage img = ImageIO.read(in);
+                    if (img != null) {
+                        return img;
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
+    }
+
+    private Icon buatIconLogo(BufferedImage img, int ukuran) {
+        if (img != null) {
+            Image scaled = img.getScaledInstance(ukuran, ukuran, Image.SCALE_SMOOTH);
+            return new ImageIcon(scaled);
+        }
+
+        return new Icon() {
+            @Override
+            public void paintIcon(Component c, Graphics g, int x, int y) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setColor(UiKit.ACCENT);
+                g2.fillOval(x, y, ukuran, ukuran);
+                g2.dispose();
+            }
+
+            @Override
+            public int getIconWidth() {
+                return ukuran;
+            }
+
+            @Override
+            public int getIconHeight() {
+                return ukuran;
+            }
+        };
     }
 
     private JButton buatTombolDropdownAkun(String teks) {
