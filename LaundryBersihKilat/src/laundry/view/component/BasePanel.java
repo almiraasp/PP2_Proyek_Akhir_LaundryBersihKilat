@@ -5,78 +5,92 @@
 package laundry.view.component;
 
 import laundry.util.DbWorker;
-import laundry.util.exception.AppException;
-import java.awt.BorderLayout;
-import java.awt.Cursor;
+import java.awt.Component;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.Callable;
 import java.util.function.Consumer;
-import javax.swing.AbstractButton;
+import java.util.function.Supplier;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 
 /**
  *
  * @author macbook
  */
 
-/**
- * Induk panel: menjalankan akses database lewat SwingWorker (GUI tidak freeze),
- * mengunci tombol selama proses, dan menampilkan pesan kesalahan yang jelas.
- */
+/** Kelas dasar panel: menyatukan eksekusi DB, dialog pesan, dan kunci tombol saat proses. */
 public abstract class BasePanel extends JPanel {
-    private final List<AbstractButton> kunci = new ArrayList<>();
-    private final Map<AbstractButton, Boolean> status = new HashMap<>();
-    private int sibuk = 0;
+    private final List<Component> dikunci = new ArrayList<>();
 
-    protected BasePanel() { super(new BorderLayout(8, 8)); }
-
-    /** Daftarkan tombol agar otomatis dinonaktifkan saat worker berjalan (mencegah klik ganda). */
-    protected <B extends AbstractButton> B kunci(B b) { kunci.add(b); return b; }
-
-    /** Dipanggil MainFrame saat tab dibuka. */
-    public void segarkanData() { }
-
-    protected <T> void jalankan(Callable<T> task, Consumer<T> onOk) {
-        new DbWorker<>(task, onOk, this::tampilError, () -> setSibuk(true), () -> setSibuk(false)).mulai();
+    protected BasePanel() {
+        setOpaque(true);
+        setBackground(UiKit.PAGE_BG);
     }
 
-    /** Membungkus handler tombol: exception validasi pada thread EDT ditampilkan sebagai pesan, bukan crash. */
+    protected <T extends Component> T kunci(T c) {
+        dikunci.add(c);
+        return c;
+    }
+
+    protected void setKunci(boolean aktif) {
+        for (Component c : dikunci) c.setEnabled(!aktif);
+    }
+
     protected void aksi(Runnable r) {
         try {
             r.run();
-        } catch (AppException e) {
-            tampilError(e.getMessage());
-        } catch (RuntimeException e) {
-            tampilError("Terjadi kesalahan tak terduga: " + e.getClass().getSimpleName());
+        } catch (Exception ex) {
+            tampilError(ex.getMessage());
         }
     }
 
-    private void setSibuk(boolean b) {
-        if (b) {
-            if (sibuk++ == 0) {
-                status.clear();
-                for (AbstractButton k : kunci) { status.put(k, k.isEnabled()); k.setEnabled(false); }
-                setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
-            }
-        } else if (--sibuk == 0) {
-            for (AbstractButton k : kunci) k.setEnabled(status.getOrDefault(k, true));
-            setCursor(Cursor.getDefaultCursor());
-        }
+    protected <T> void jalankan(Supplier<T> tugas, Consumer<T> sukses) {
+        jalankan(tugas, sukses, this::tampilError);
     }
 
-    protected void tampilError(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Peringatan", JOptionPane.WARNING_MESSAGE);
+    protected <T> void jalankan(Supplier<T> tugas, Consumer<T> sukses, Consumer<String> gagal) {
+        new DbWorker<>(
+                tugas::get,
+                sukses,
+                msg -> {
+                    if (gagal != null) {
+                        gagal.accept(msg);
+                    } else {
+                        tampilError(msg);
+                    }
+                },
+                () -> setKunci(true),
+                () -> setKunci(false)
+        ).mulai();
     }
 
     protected void info(String pesan) {
-        JOptionPane.showMessageDialog(this, pesan, "Informasi", JOptionPane.INFORMATION_MESSAGE);
+        tampilInfo(pesan);
+    }
+
+    protected void error(String pesan) {
+        tampilError(pesan);
+    }
+
+    protected void tampilInfo(String pesan) {
+        JOptionPane.showMessageDialog(window(), pesan, "Informasi", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    protected void tampilError(String pesan) {
+        String msg = (pesan == null || pesan.isBlank()) ? "Terjadi kesalahan." : pesan;
+        JOptionPane.showMessageDialog(window(), msg, "Peringatan", JOptionPane.WARNING_MESSAGE);
     }
 
     protected boolean konfirmasi(String pesan) {
-        return JOptionPane.showConfirmDialog(this, pesan, "Konfirmasi", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION;
+        return JOptionPane.showConfirmDialog(window(), pesan, "Konfirmasi",
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION;
+    }
+
+    private Component window() {
+        return SwingUtilities.getWindowAncestor(this);
+    }
+
+    public void segarkanData() {
     }
 }

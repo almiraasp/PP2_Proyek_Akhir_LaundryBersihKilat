@@ -12,19 +12,23 @@ import laundry.model.dto.NotaLengkap;
 import laundry.util.Rupiah;
 import laundry.util.Tanggal;
 import java.awt.Font;
+import javax.swing.BorderFactory;
 import javax.swing.JTextArea;
 
 /**
  *
  * @author macbook
  */
-
-/** Menampilkan ringkasan nota: pelanggan, rincian layanan, pembayaran, dan riwayat status. */
 public class NotaInfoArea extends JTextArea {
     public NotaInfoArea() {
         setEditable(false);
         setFont(new Font(Font.MONOSPACED, Font.PLAIN, 12));
         setLineWrap(false);
+        setOpaque(true);
+        setBackground(UiKit.SURFACE);
+        setForeground(UiKit.TEXT);
+        setCaretColor(UiKit.TEXT);
+        setBorder(BorderFactory.createEmptyBorder(8, 10, 8, 10));
         kosongkan();
     }
 
